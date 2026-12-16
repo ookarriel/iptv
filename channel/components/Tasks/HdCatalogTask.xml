@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="HdCatalogTask" extends="Task">
+    <interface>
+        <field id="operation" type="string" value="catalog" />
+        <field id="kind" type="string" value="movie" />
+        <field id="provider" type="string" value="all" />
+        <field id="query" type="string" value="" />
+        <field id="skip" type="integer" value="0" />
+        <field id="item" type="assocarray" />
+        <field id="season" type="integer" value="1" />
+        <field id="attempt" type="integer" value="0" />
+        <field id="requestId" type="string" value="" />
+        <field id="cancelRequested" type="boolean" value="false" />
+        <field id="result" type="assocarray" alwaysNotify="true" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/components/Tasks/CatalogData.brs" />
+    <script type="text/brightscript" uri="pkg:/components/Tasks/HdOnlineData.brs" />
+    <script type="text/brightscript" uri="pkg:/components/Tasks/HdCinehaxData.brs" />
+    <script type="text/brightscript" uri="pkg:/components/Tasks/HdSeriesmetroData.brs" />
+    <script type="text/brightscript" uri="pkg:/components/Tasks/HdCinecalidadData.brs" />
+    <script type="text/brightscript" uri="pkg:/components/Tasks/HdCinehaxTask.brs" />
+    <script type="text/brightscript" uri="pkg:/components/Tasks/HdSeriesmetroTask.brs" />
+    <script type="text/brightscript" uri="pkg:/components/Tasks/HdCinecalidadTask.brs" />
+    <script type="text/brightscript" uri="pkg:/components/Tasks/HdCatalogTask.brs" />
+</component>

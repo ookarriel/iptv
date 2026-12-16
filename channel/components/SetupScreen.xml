@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="SetupScreen" extends="Group">
+  <interface>
+    <field id="status" type="string" alias="setupHint.text" />
+  </interface>
+  <children>
+    <Poster uri="pkg:/images/ui/app-background.png" width="1920" height="1080" loadDisplayMode="scaleToFill" />
+    <Poster uri="pkg:/images/ruco_logo.png"
+      width="420" height="220"
+      translation="[750, 290]"
+      loadDisplayMode="scaleToFit" />
+    <Label id="setupHint"
+      text="Conectando con Noris-TV · Nexora 1080p..."
+      color="0x94A3B8FF"
+      horizAlign="center"
+      width="1200"
+      wrap="true"
+      translation="[360, 580]">
+      <Font role="font" uri="font:SystemFontFile" size="28" />
+    </Label>
+    <BusySpinner id="setupSpinner" translation="[940, 690]" />
+  </children>
+</component>

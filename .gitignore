@@ -1,0 +1,13 @@
+# Estado temporal / logs
+*.log
+*.out
+__pycache__/
+*.pyc
+
+# Sistema
+.DS_Store
+Thumbs.db
+
+# Copias de trabajo
+*.tmp
+*.bak

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="LacartoonsTask" extends="Task">
+    <interface>
+        <field id="operation" type="string" value="catalog" />
+        <field id="categoryFilter" type="string" value="all" />
+        <field id="searchQuery" type="string" value="" />
+        <field id="serieId" type="string" value="" />
+        <field id="tmdbId" type="string" value="" />
+        <field id="jkSlug" type="string" value="" />
+        <field id="serieTitle" type="string" value="" />
+        <field id="originalTitle" type="string" value="" />
+        <field id="episodeUrl" type="string" value="" />
+        <field id="seasonNumber" type="integer" value="1" />
+        <field id="episodeNumber" type="integer" value="1" />
+        <field id="result" type="assocarray" alwaysNotify="true" />
+    </interface>
+    <script type="text/brightscript" uri="pkg:/components/Tasks/LacartoonsTask.brs" />
+</component>

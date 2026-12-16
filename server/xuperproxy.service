@@ -1,0 +1,44 @@
+[Unit]
+Description=XuperProxy - transcoder HEVC/H.265 a H.264 para Roku
+Documentation=file:/home/okar/xuper/README.md
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=okar
+Group=okar
+WorkingDirectory=/home/okar/xuper
+ExecStart=/usr/bin/python3 /home/okar/xuper/xuper_proxy.py
+Environment=XUPER_PORT=8088
+Environment=XUPER_DIR=/var/lib/xuperproxy
+Environment=XUPER_MAX=1
+Environment=XUPER_IDLE=180
+Environment=XUPER_IDLE_VOD=3600
+StateDirectory=xuperproxy
+StateDirectoryMode=0750
+StandardOutput=journal
+StandardError=journal
+
+Restart=always
+RestartSec=2
+KillMode=control-group
+TimeoutStopSec=10
+
+# --- endurecimiento ---
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+MemoryMax=2G
+
+[Install]
+WantedBy=multi-user.target
