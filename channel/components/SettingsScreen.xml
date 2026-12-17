@@ -9,15 +9,15 @@
   <script type="text/brightscript" uri="pkg:/source/b540f.brs" />
   <script type="text/brightscript" uri="pkg:/components/41e70.brs" />
   <children>
-    <Poster uri="pkg:/images/ui/app-background.png" width="1920" height="1080" loadDisplayMode="scaleToFill" />
-    <Rectangle width="6" height="44" translation="[170,68]" color="0x0EA5E9FF" />
-    <Label text="Ajustes  &#x00B7;  Noris-TV Nexora 1080p" translation="[190,64]" color="0xF8FAFCFF">
+    <Rectangle width="1920" height="1080" color="0x0A0A0AFF" />
+    <Rectangle width="6" height="44" translation="[170,68]" color="0xE50914FF" />
+    <Label text="Ajustes  &#x00B7;  Noris-TV Nexora 1080p" translation="[190,64]" color="0xFFFFFFFF">
       <Font role="font" uri="font:BoldSystemFontFile" size="40" />
     </Label>
-    <Label text="INFORMACI&#x00D3;N DEL DISPOSITIVO" translation="[190,140]" color="0x56CCF2FF">
+    <Label text="INFORMACI&#x00D3;N DEL DISPOSITIVO" translation="[190,140]" color="0xE50914FF">
       <Font role="font" uri="font:BoldSystemFontFile" size="18" />
     </Label>
-    <Label id="deviceInfo" translation="[190,178]" width="1540" height="60" color="0xF8FAFCFF" wrap="true">
+    <Label id="deviceInfo" translation="[190,178]" width="1540" height="60" color="0xFFFFFFFF" wrap="true">
       <Font role="font" uri="font:SystemFontFile" size="22" />
     </Label>
     <Label id="avcMark" translation="[190,238]" width="280" height="36">
@@ -33,32 +33,32 @@
       <Font role="font" uri="font:BoldSystemFontFile" size="20" />
     </Label>
 
-    <Label text="PRIVACIDAD, HISTORIAL Y FAVORITOS" translation="[190,405]" color="0x56CCF2FF">
+    <Label text="PRIVACIDAD, HISTORIAL Y FAVORITOS" translation="[190,405]" color="0xE50914FF">
       <Font role="font" uri="font:BoldSystemFontFile" size="18" />
     </Label>
-    <Rectangle id="optBg0" translation="[190,444]" width="1540" height="64" color="0x0D162BFF" />
+    <Rectangle id="optBg0" translation="[190,444]" width="1540" height="64" color="0x1F1F1FFF" />
     <Label id="opt0" text="   Borrar todo el historial" translation="[190,444]" width="1540" height="64" vertAlign="center" color="0xFFFFFFFF">
       <Font role="font" uri="font:BoldSystemFontFile" size="23" />
     </Label>
-    <Rectangle id="optBg1" translation="[190,518]" width="1540" height="64" color="0x0D162BFF" />
+    <Rectangle id="optBg1" translation="[190,518]" width="1540" height="64" color="0x1F1F1FFF" />
     <Poster uri="pkg:/images/ui/star_gold.png" width="26" height="26" translation="[212,537]" loadDisplayMode="scaleToFit" />
     <Label id="opt1" text="Vaciar lista de canales favoritos" translation="[250,518]" width="1460" height="64" vertAlign="center" color="0xFFFFFFFF">
       <Font role="font" uri="font:BoldSystemFontFile" size="23" />
     </Label>
 
-    <Label text="CONTROL PARENTAL" translation="[190,614]" color="0x56CCF2FF">
+    <Label text="CONTROL PARENTAL" translation="[190,614]" color="0xE50914FF">
       <Font role="font" uri="font:BoldSystemFontFile" size="18" />
     </Label>
-    <Rectangle id="optBg2" translation="[190,652]" width="1540" height="64" color="0x0D162BFF" />
+    <Rectangle id="optBg2" translation="[190,652]" width="1540" height="64" color="0x1F1F1FFF" />
     <Label id="opt2" text="   Configurar PIN +18" translation="[190,652]" width="1540" height="64" vertAlign="center" color="0xFFFFFFFF">
       <Font role="font" uri="font:BoldSystemFontFile" size="23" />
     </Label>
-    <Rectangle id="optBg3" translation="[190,726]" width="1540" height="64" color="0x0D162BFF" />
+    <Rectangle id="optBg3" translation="[190,726]" width="1540" height="64" color="0x1F1F1FFF" />
     <Label id="opt3" text="   Cambiar PIN +18" translation="[190,726]" width="1540" height="64" vertAlign="center" color="0xFFFFFFFF">
       <Font role="font" uri="font:BoldSystemFontFile" size="23" />
     </Label>
 
-    <Label id="status" translation="[190,822]" width="1540" height="60" color="0x94A3B8FF" wrap="true">
+    <Label id="status" translation="[190,822]" width="1540" height="60" color="0xA6A6A6FF" wrap="true">
       <Font role="font" uri="font:SystemFontFile" size="20" />
     </Label>
     <Label text="Arriba/Abajo elegir   &#x00B7;   OK confirmar   &#x00B7;   Atr&#x00E1;s regresar" translation="[190,965]" color="0x64748BFF">

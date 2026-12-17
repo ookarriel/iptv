@@ -146,7 +146,7 @@ def cleanup_orphans():
 
 
 # ------------------------------------------------------------------- ffmpeg cmd
-def build_cmd(src, headers, workdir, vod=False, start_num=None):
+def build_cmd(src, headers, workdir, vod=False, start_num=None, start=0):
     hlines = "".join("%s: %s\r\n" % (k, v) for k, v in (headers or {}).items() if v is not None)
     cmd = ["ffmpeg", "-hide_banner", "-loglevel", "warning", "-nostdin", "-stats"]
     if hlines:
@@ -156,11 +156,14 @@ def build_cmd(src, headers, workdir, vod=False, start_num=None):
         cmd += ["-http_persistent", "0"]
     # arranque mas rapido: no analizar mas de 3s / 3MB del origen
     cmd += ["-analyzeduration", "3000000", "-probesize", "3000000"]
+    if start and start > 0:
+        cmd += ["-ss", str(int(start))]
     cmd += ["-i", src,
             "-map", "0:v:0", "-map", "0:a:0?",
             *ENCODER,
             "-b:v", "2500k", "-maxrate", "3200k", "-bufsize", "5000k",
             "-g", "60",
+            "-vf", "scale=trunc(iw/2)*2:trunc(ih/2)*2",
             "-c:a", "aac", "-b:a", "128k", "-ac", "2",
             "-f", "hls",
             "-hls_time", "2",
@@ -205,7 +208,7 @@ def clear_dir(workdir):
         pass
 
 
-def run_with_retry(key, src, headers, workdir, vod=False, resume=False):
+def run_with_retry(key, src, headers, workdir, vod=False, resume=False, start=0):
     delay = 0.0
     with SPAWN_LOCK:
         for attempt in range(8):
@@ -222,7 +225,7 @@ def run_with_retry(key, src, headers, workdir, vod=False, resume=False):
                 enforce_single(None)
                 if clears:
                     clear_dir(workdir)
-                cmd = build_cmd(src, headers, workdir, vod, start_num)
+                cmd = build_cmd(src, headers, workdir, vod, start_num, start)
                 logf = open(os.path.join(LOGDIR, key + ".log"), "ab")
                 logf.write(("\n=== INTENTO %d  %s ===\n"
                             % (attempt + 1, time.strftime("%H:%M:%S"))).encode())
@@ -286,7 +289,7 @@ def run_with_retry(key, src, headers, workdir, vod=False, resume=False):
 
 
 # --------------------------------------------------------------------- sesiones
-def ensure_session(key, src, headers, vod=False):
+def ensure_session(key, src, headers, vod=False, start=0):
     with LOCK:
         s = SESS.get(key)
         zombie = s is not None and s.get("dead")
@@ -301,6 +304,7 @@ def ensure_session(key, src, headers, vod=False):
         if s is None:
             s = {"proc": None, "last": time.time(), "dir": workdir, "logf": None,
                  "runner": False, "dead": False, "vod": vod, "done": False,
+                 "start": start,
                  "src": src, "headers": headers}
             SESS[key] = s
         if src:
@@ -314,7 +318,7 @@ def ensure_session(key, src, headers, vod=False):
         workdir = s["dir"]
     if need:
         threading.Thread(target=run_with_retry, args=(key, src, headers, workdir, vod),
-                         daemon=True).start()
+                         kwargs={"start": start}, daemon=True).start()
     return workdir
 
 
@@ -494,8 +498,17 @@ class H(http.server.BaseHTTPRequestHandler):
                 self.send_error(400, "src invalido")
                 return
             vod = (qs.get("vod") or [""])[0] == "1"
-            key = hashlib.md5((src + ("|vod" if vod else "")).encode()).hexdigest()[:12]
-            workdir = ensure_session(key, src, headers, vod)
+            start = 0
+            if vod:
+                try:
+                    start = max(0, int(float((qs.get("start") or ["0"])[0])))
+                except Exception:
+                    start = 0
+            keyseed = src + ("|vod" if vod else "")
+            if start > 0:
+                keyseed += "|s%d" % start
+            key = hashlib.md5(keyseed.encode()).hexdigest()[:12]
+            workdir = ensure_session(key, src, headers, vod, start)
             playlist = os.path.join(workdir, "out.m3u8")
             deadline = time.time() + 25
             while time.time() < deadline:
@@ -516,6 +529,11 @@ class H(http.server.BaseHTTPRequestHandler):
                 body = f.read().decode("utf-8", "replace")
             host = self.headers.get("Host") or "127.0.0.1:%d" % PORT
             body = SEGRE.sub(lambda m: "http://%s/s/%s/%s" % (host, key, m.group(1)), body)
+            with LOCK:
+                sdone = SESS.get(key)
+                vod_done = bool(sdone and sdone.get("vod") and sdone.get("done"))
+            if vod_done and "#EXT-X-ENDLIST" not in body:
+                body = body.rstrip("\n") + "\n#EXT-X-ENDLIST\n"
             self._send(200, "application/vnd.apple.mpegurl", body.encode())
             return
 
@@ -558,12 +576,13 @@ class H(http.server.BaseHTTPRequestHandler):
                         src2 = s.get("src")
                         hdr2 = s.get("headers")
                         vod2 = bool(s.get("vod"))
+                        start2 = int(s.get("start") or 0)
                 if revive:
                     log("[sesion %s] ffmpeg caido, relanzando" % key)
                     if src2:
                         threading.Thread(target=run_with_retry,
                                          args=(key, src2, hdr2, workdir, vod2, not vod2),
-                                         daemon=True).start()
+                                         kwargs={"start": start2}, daemon=True).start()
                     else:
                         with LOCK:
                             s = SESS.get(key)
@@ -580,6 +599,12 @@ class H(http.server.BaseHTTPRequestHandler):
                      else "video/mp2t")
             with open(fp, "rb") as f:
                 data = f.read()
+            if fname.endswith("m3u8"):
+                with LOCK:
+                    sd2 = SESS.get(key)
+                    vod_done2 = bool(sd2 and sd2.get("vod") and sd2.get("done"))
+                if vod_done2 and b"#EXT-X-ENDLIST" not in data:
+                    data = data.rstrip() + b"\n#EXT-X-ENDLIST\n"
             self._send(200, ctype, data)
             return
 

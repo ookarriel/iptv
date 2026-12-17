@@ -4,14 +4,14 @@
     <field id="status" type="string" alias="setupHint.text" />
   </interface>
   <children>
-    <Poster uri="pkg:/images/ui/app-background.png" width="1920" height="1080" loadDisplayMode="scaleToFill" />
+    <Rectangle width="1920" height="1080" color="0x0A0A0AFF" />
     <Poster uri="pkg:/images/ruco_logo.png"
       width="420" height="220"
       translation="[750, 290]"
       loadDisplayMode="scaleToFit" />
     <Label id="setupHint"
       text="Conectando con Noris-TV · Nexora 1080p..."
-      color="0x94A3B8FF"
+      color="0xA6A6A6FF"
       horizAlign="center"
       width="1200"
       wrap="true"

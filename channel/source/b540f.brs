@@ -1,19 +1,19 @@
-function THEME_BG()          as String : return "0x070E16FF" : end function
-function THEME_SURFACE()     as String : return "0x0F1F28D9" : end function
-function THEME_SURFACE2()    as String : return "0x143340EB" : end function
-function THEME_LINE()        as String : return "0x2DD4BF99" : end function
-function THEME_RAIL()        as String : return "0x09131CE6" : end function
-function THEME_TEXT()        as String : return "0xF8FAFCFF" : end function
-function THEME_MUTED()       as String : return "0x94A3B8FF" : end function
-function THEME_MUTED2()      as String : return "0x64748BFF" : end function
-function THEME_ACCENT()      as String : return "0x155E75FF" : end function
-function THEME_ACCENT_LT()   as String : return "0x5EEAD4FF" : end function
-function THEME_ACCENT2()     as String : return "0x0D9488FF" : end function
-function THEME_LIVE()        as String : return "0xFF2E4CFF" : end function
-function THEME_GREEN()       as String : return "0x34D399FF" : end function
+function THEME_BG()          as String : return "0x0A0A0AFF" : end function
+function THEME_SURFACE()     as String : return "0x141414FF" : end function
+function THEME_SURFACE2()    as String : return "0x1F1F1FFF" : end function
+function THEME_LINE()        as String : return "0x2A2A2AFF" : end function
+function THEME_RAIL()        as String : return "0x000000FF" : end function
+function THEME_TEXT()        as String : return "0xFFFFFFFF" : end function
+function THEME_MUTED()       as String : return "0xB3B3B3FF" : end function
+function THEME_MUTED2()      as String : return "0x808080FF" : end function
+function THEME_ACCENT()      as String : return "0xB20710FF" : end function
+function THEME_ACCENT_LT()   as String : return "0xE50914FF" : end function
+function THEME_ACCENT2()     as String : return "0xE50914FF" : end function
+function THEME_LIVE()        as String : return "0xE50914FF" : end function
+function THEME_GREEN()       as String : return "0x46D369FF" : end function
 function THEME_GOLD()        as String : return "0xFFC83DFF" : end function
-function THEME_ERR_BG()      as String : return "0x261219FF" : end function
-function THEME_ERR_LINE()    as String : return "0x4C1D2BFF" : end function
+function THEME_ERR_BG()      as String : return "0x1A0A0AFF" : end function
+function THEME_ERR_LINE()    as String : return "0x4C1D1DFF" : end function
 function THEME_ERR_ICON()    as String : return "0xFF5A6EFF" : end function
 function ThemeFont(size as Integer, bold as Boolean) as Object
     if m.fontCache = invalid then m.fontCache = {}

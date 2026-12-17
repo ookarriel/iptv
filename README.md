@@ -15,23 +15,50 @@ Roku (canal parcheado)          Servidor Debian (XuperProxy)
 
 | Ruta | Qué es |
 |---|---|
-| `channel/` | Árbol de fuentes del canal **ya parcheado** (BrightScript/SceneGraph, build 1085). Editable. |
-| `packages/Noris-v6.0-patched.zip` | Canal parcheado listo para sideload (build 1085). |
+| `channel/` | Árbol de fuentes del canal **ya parcheado** (BrightScript/SceneGraph, build 1090). Editable. |
+| `packages/Noris-v6.0-patched-v1090.zip` | Canal parcheado listo para sideload (build 1090). |
 | `packages/Noris-v6.0-original.zip` | Canal original sin tocar (para volver atrás). |
 | `server/xuper_proxy.py` | El proxy transcodificador (lo que corre systemd). |
 | `server/xuperproxy.service` | Unidad systemd endurecida. |
 | `server/README.md` | Detalle de despliegue del proxy en el servidor. |
 | `tools/` | Utilidades de desarrollo (consola del Roku, etc.). |
 
-## Los dos parches del canal
+## Los parches del canal
 
 1. `channel/source/d29a3.brs` → `TranscodeProxy()` devuelve la IP:puerto del proxy
    (ej. `"192.168.1.87:8088"`). Vacío (`""`) = desactivado.
 2. `channel/components/5ac93.brs` → `PlayUrl()` envuelve **toda** URL de video en
-   `http://<proxy>/hls?src=<b64url>&h=<b64url>[&vod=1]`.
+   `http://<proxy>/hls?src=<b64url>&h=<b64url>[&vod=1][&start=SS]`.
    Se usa Base64 URL-safe porque el `EncodeUrl()` original está roto (llama a
    `.Upper()`, que no existe en BrightScript).
-3. El VOD se declara como `live = true` para aceptar una playlist que crece (sin seek).
+3. VOD: el proxy transcodifica en modo VOD (`-hls_list_size 0`, segmentos que
+   crecen) y, al terminar la transcodificación, la playlist recibe
+   `#EXT-X-ENDLIST`.
+
+## Interfaz "Netflix viejo" (build 1086+)
+
+Rediseño para personas mayores, inspirado en el Netflix clásico (negro/rojo,
+plano, sin brillos ni cristal):
+
+- Barra lateral fija de 300 px con solo 4 entradas: **TV en vivo**,
+  **Favoritos**, **Buscador** y **Configuración**.
+- Foco rojo (`0xE50914FF`) con anillo blanco, fuentes grandes y tarjetas
+  grises planas.
+- Teclado en pantalla grande y personalizado para el buscador.
+- Paleta plana en `channel/source/b540f.brs` y `channel/components/HomeScreen.xml`.
+
+## Reanudar reproducción (build 1087+)
+
+El reproductor guarda en qué minuto quedó cada película o capítulo
+(`roRegistrySection "jglcustoms"`, clave `pos_<id del contenido>`) y al volver
+a abrirlo:
+
+- Si el VOD es un archivo directo (`.mp4`/`.ts`/`.mkv`), el canal pide al proxy
+  `&start=<segundo>` y la transcodificación arranca desde ese punto
+  (el cronómetro y los subtítulos muestran el tiempo real gracias a `vodBase`).
+- Si es `.m3u8`/`.mpd`, se intenta seek nativo dentro de lo ya transcodificado.
+- Se guarda cada ~12 s y al detener el video; se borra al llegar al final
+  (a menos de 40 s del cierre).
 
 ## Instalar el canal parcheado en el Roku
 
@@ -41,7 +68,7 @@ desarrollador) y la contraseña que hayas definido.
 ```bash
 curl -s --digest -u rokudev:<CLAVE_ROKU> \
   -F "mysubmit=Install" \
-  -F "archive=@packages/Noris-v6.0-patched.zip;type=application/zip" \
+  -F "archive=@packages/Noris-v6.0-patched-v1090.zip;type=application/zip" \
   http://<IP_ROKU>/plugin_install
 ```
 

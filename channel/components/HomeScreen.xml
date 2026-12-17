@@ -16,38 +16,39 @@
   <script type="text/brightscript" uri="pkg:/source/a7f19.brs" />
   <script type="text/brightscript" uri="pkg:/source/72ab4.brs" />
   <script type="text/brightscript" uri="pkg:/source/8ce21.brs" />
+  <script type="text/brightscript" uri="pkg:/source/skb.brs" />
   <script type="text/brightscript" uri="pkg:/components/17c82.brs" />
   <children>
-    <Poster id="background" uri="pkg:/images/ui/app-background.png" width="1920" height="1080" loadDisplayMode="scaleToFill" />
+    <Rectangle id="background" width="1920" height="1080" color="0x0A0A0AFF" />
     <Group id="content" translation="[300,0]">
       <Group id="header" translation="[40,26]">
-        <Label id="eyebrow" text="Inicio" color="0x56CCF2FF" width="660" height="42">
-          <Font role="font" uri="font:BoldSystemFontFile" size="28" />
+        <Label id="eyebrow" text="Inicio" color="0xE50914FF" width="660" height="42">
+          <Font role="font" uri="font:BoldSystemFontFile" size="32" />
         </Label>
-        <Rectangle id="titleAccent" width="5" height="38" translation="[-14,50]" color="0x0EA5E9FF" visible="false" />
-        <Label id="sectionTitle" text="Recomendados" color="0xF8FAFCFF" translation="[0,44]" width="980" height="52">
-          <Font role="font" uri="font:BoldSystemFontFile" size="38" />
+        <Rectangle id="titleAccent" width="5" height="38" translation="[-14,50]" color="0xE50914FF" visible="false" />
+        <Label id="sectionTitle" text="Recomendados" color="0xFFFFFFFF" translation="[0,44]" width="980" height="52">
+          <Font role="font" uri="font:BoldSystemFontFile" size="46" />
         </Label>
-        <Label id="sectionSub" text="" translation="[0,96]" width="840" height="28" color="0x94A3B8FF" visible="true">
-          <Font role="font" uri="font:SystemFontFile" size="16" />
+        <Label id="sectionSub" text="" translation="[0,96]" width="840" height="28" color="0xA6A6A6FF" visible="true">
+          <Font role="font" uri="font:SystemFontFile" size="19" />
         </Label>
 
         <Poster id="wifiPill" uri="pkg:/images/ui/nexora_wifi_pill.png" width="210" height="44" translation="[1180,-4]" loadDisplayMode="scaleToFit" />
-        <Poster id="clockPill" uri="pkg:/images/ui/nexora_clock_pill.png" width="148" height="44" translation="[1402,-4]" loadDisplayMode="scaleToFit" />
-        <Label id="clockLabel" text="" translation="[1402,-4]" width="148" height="44" horizAlign="center" vertAlign="center" color="0x0F172AFF" visible="true">
+        <Rectangle id="clockPill" width="148" height="44" translation="[1402,-4]" color="0x1F1F1FFF" />
+        <Label id="clockLabel" text="" translation="[1402,-4]" width="148" height="44" horizAlign="center" vertAlign="center" color="0xFFFFFFFF" visible="true">
           <Font role="font" uri="font:BoldSystemFontFile" size="19" />
         </Label>
 
-        <Label id="hardwareLabel" text="" visible="false" color="0x94A3B899"
+        <Label id="hardwareLabel" text="" visible="false" color="0xA6A6A699"
           translation="[650,4]" width="910" height="34" horizAlign="right" vertAlign="center">
-          <Font role="font" uri="font:SystemFontFile" size="16" />
+          <Font role="font" uri="font:SystemFontFile" size="19" />
         </Label>
 
         <Group id="hardwareSummary" translation="[420,2]" visible="false">
-          <Label id="hardwareModel" width="560" height="28" horizAlign="right" vertAlign="center" color="0x94A3B8CC">
+          <Label id="hardwareModel" width="560" height="28" horizAlign="right" vertAlign="center" color="0xA6A6A6CC">
             <Font role="font" uri="font:SystemFontFile" size="15" />
           </Label>
-          <Label text="H.264" translation="[580,0]" width="62" height="28" horizAlign="right" vertAlign="center" color="0x94A3B8CC">
+          <Label text="H.264" translation="[580,0]" width="62" height="28" horizAlign="right" vertAlign="center" color="0xA6A6A6CC">
             <Font role="font" uri="font:SystemFontFile" size="15" />
           </Label>
           <Group id="avcIndicator" translation="[652,6]">
@@ -59,7 +60,7 @@
               <Font role="font" uri="font:BoldSystemFontFile" size="17" />
             </Label>
           </Group>
-          <Label text="HEVC" translation="[690,0]" width="58" height="28" horizAlign="right" vertAlign="center" color="0x94A3B8CC">
+          <Label text="HEVC" translation="[690,0]" width="58" height="28" horizAlign="right" vertAlign="center" color="0xA6A6A6CC">
             <Font role="font" uri="font:SystemFontFile" size="15" />
           </Label>
           <Group id="hevcIndicator" translation="[758,6]">
@@ -71,7 +72,7 @@
               <Font role="font" uri="font:BoldSystemFontFile" size="17" />
             </Label>
           </Group>
-          <Label id="hardwareResolution" translation="[790,0]" width="180" height="28" horizAlign="right" vertAlign="center" color="0x94A3B8CC">
+          <Label id="hardwareResolution" translation="[790,0]" width="180" height="28" horizAlign="right" vertAlign="center" color="0xA6A6A6CC">
             <Font role="font" uri="font:SystemFontFile" size="15" />
           </Label>
           <Label id="hardwareCompat1" translation="[190,34]" width="920" height="24" horizAlign="right" vertAlign="center" color="0x34D399FF">
@@ -91,9 +92,8 @@
     <VideoPlayer id="player" visible="false" />
 
     <Group id="rail">
-      <Poster id="railBg" uri="pkg:/images/ui_rail_identity_fhd.png"
-        width="300" height="1080" loadDisplayMode="scaleToFill" />
-      <Rectangle id="railLine" width="2" height="1080" translation="[298,0]" color="0x2DD4BF44" />
+      <Rectangle id="railBg" width="300" height="1080" color="0x000000FF" />
+      <Rectangle id="railLine" width="2" height="1080" translation="[298,0]" color="0x262626FF" />
       <Rectangle id="railShadow" width="26" height="1080" translation="[300,0]" color="0x00000055" />
       <Group id="brandGroup" translation="[20,18]" visible="true">
         <Poster uri="pkg:/images/jglcustoms_logo.png" width="260" height="86" loadDisplayMode="scaleToFit" />
@@ -102,75 +102,75 @@
 
       <Group id="navRow0" translation="[16,134]">
         <Rectangle id="navFocus0" width="5" height="62" translation="[0,2]" color="0x00000000" visible="false" />
-        <Poster id="navBg0" uri="pkg:/images/ui/nexora_nav_focus.png" width="268" height="62" translation="[0,0]" loadDisplayMode="scaleToFill" />
-        <Poster id="navIcon0" uri="pkg:/images/nav/live.png" width="28" height="28" translation="[20,17]" loadDisplayMode="scaleToFit" />
-        <Label id="navLabel0" text="TV en vivo" translation="[68,18]" color="0xFFFFFFFF"><Font role="font" uri="font:BoldSystemFontFile" size="21" /></Label>
+        <Rectangle id="navBg0" width="268" height="62" translation="[0,0]" color="0x00000000" />
+        <Poster id="navIcon0" uri="pkg:/images/nav/live.png" width="36" height="36" translation="[16,13]" loadDisplayMode="scaleToFit" />
+        <Label id="navLabel0" text="TV en vivo" translation="[68,18]" color="0xFFFFFFFF"><Font role="font" uri="font:BoldSystemFontFile" size="26" /></Label>
       </Group>
 
       <Group id="navRow1" translation="[16,212]">
         <Rectangle id="navFocus1" width="5" height="62" translation="[0,2]" color="0x00000000" visible="false" />
-        <Poster id="navBg1" uri="pkg:/images/ui/nexora_nav_idle.png" width="268" height="62" translation="[0,0]" loadDisplayMode="scaleToFill" />
-        <Poster id="navIcon1" uri="pkg:/images/nav/movies.png" width="28" height="28" translation="[20,17]" loadDisplayMode="scaleToFit" />
-        <Label id="navLabel1" text="Pel&#x00ED;culas" translation="[68,18]" color="0xE2E8F0FF"><Font role="font" uri="font:BoldSystemFontFile" size="21" /></Label>
+        <Rectangle id="navBg1" width="268" height="62" translation="[0,0]" color="0x00000000" />
+        <Poster id="navIcon1" uri="pkg:/images/nav/favs.png" width="36" height="36" translation="[16,13]" loadDisplayMode="scaleToFit" />
+        <Label id="navLabel1" text="Favoritos" translation="[68,18]" color="0xA6A6A6FF"><Font role="font" uri="font:BoldSystemFontFile" size="26" /></Label>
       </Group>
 
       <Group id="navRow2" translation="[16,290]">
         <Rectangle id="navFocus2" width="5" height="62" translation="[0,2]" color="0x00000000" visible="false" />
-        <Poster id="navBg2" uri="pkg:/images/ui/nexora_nav_idle.png" width="268" height="62" translation="[0,0]" loadDisplayMode="scaleToFill" />
-        <Poster id="navIcon2" uri="pkg:/images/nav/series.png" width="28" height="28" translation="[20,17]" loadDisplayMode="scaleToFit" />
-        <Label id="navLabel2" text="Series" translation="[68,18]" color="0xE2E8F0FF"><Font role="font" uri="font:BoldSystemFontFile" size="21" /></Label>
+        <Rectangle id="navBg2" width="268" height="62" translation="[0,0]" color="0x00000000" />
+        <Poster id="navIcon2" uri="pkg:/images/nav/search.png" width="36" height="36" translation="[16,13]" loadDisplayMode="scaleToFit" />
+        <Label id="navLabel2" text="Buscador" translation="[68,18]" color="0xA6A6A6FF"><Font role="font" uri="font:BoldSystemFontFile" size="26" /></Label>
       </Group>
 
       <Group id="navRow3" translation="[16,368]">
         <Rectangle id="navFocus3" width="5" height="62" translation="[0,2]" color="0x00000000" visible="false" />
-        <Poster id="navBg3" uri="pkg:/images/ui/nexora_nav_idle.png" width="268" height="62" translation="[0,0]" loadDisplayMode="scaleToFill" />
-        <Poster id="navIcon3" uri="pkg:/images/nav/kids.png" width="28" height="28" translation="[20,17]" loadDisplayMode="scaleToFit" />
-        <Label id="navLabel3" text="LACartoons" translation="[68,18]" color="0xE2E8F0FF"><Font role="font" uri="font:BoldSystemFontFile" size="21" /></Label>
+        <Rectangle id="navBg3" width="268" height="62" translation="[0,0]" color="0x00000000" />
+        <Poster id="navIcon3" uri="pkg:/images/nav/settings.png" width="36" height="36" translation="[16,13]" loadDisplayMode="scaleToFit" />
+        <Label id="navLabel3" text="Configuraci&#x00F3;n" translation="[68,18]" color="0xA6A6A6FF"><Font role="font" uri="font:BoldSystemFontFile" size="26" /></Label>
       </Group>
 
-      <Group id="navRow4" translation="[16,446]">
+      <Group id="navRow4" visible="false" translation="[16,446]">
         <Rectangle id="navFocus4" width="5" height="62" translation="[0,2]" color="0x00000000" visible="false" />
-        <Poster id="navBg4" uri="pkg:/images/ui/nexora_nav_idle.png" width="268" height="62" translation="[0,0]" loadDisplayMode="scaleToFill" />
-        <Poster id="navIcon4" uri="pkg:/images/nav/home.png" width="28" height="28" translation="[20,17]" loadDisplayMode="scaleToFit" />
-        <Label id="navLabel4" text="FramexTV" translation="[68,18]" color="0xE2E8F0FF"><Font role="font" uri="font:BoldSystemFontFile" size="21" /></Label>
+        <Rectangle id="navBg4" width="268" height="62" translation="[0,0]" color="0x00000000" />
+        <Poster id="navIcon4" uri="pkg:/images/nav/home.png" width="36" height="36" translation="[16,13]" loadDisplayMode="scaleToFit" />
+        <Label id="navLabel4" text="FramexTV" translation="[68,18]" color="0xA6A6A6FF"><Font role="font" uri="font:BoldSystemFontFile" size="26" /></Label>
       </Group>
 
-      <Group id="navRow5" translation="[16,524]">
+      <Group id="navRow5" visible="false" translation="[16,524]">
         <Rectangle id="navFocus5" width="5" height="62" translation="[0,2]" color="0x00000000" visible="false" />
-        <Poster id="navBg5" uri="pkg:/images/ui/nexora_nav_idle.png" width="268" height="62" translation="[0,0]" loadDisplayMode="scaleToFill" />
-        <Poster id="navIcon5" uri="pkg:/images/nav/anime.png" width="28" height="28" translation="[20,17]" loadDisplayMode="scaleToFit" />
-        <Label id="navLabel5" text="Anime" translation="[68,18]" color="0xE2E8F0FF"><Font role="font" uri="font:BoldSystemFontFile" size="21" /></Label>
+        <Rectangle id="navBg5" width="268" height="62" translation="[0,0]" color="0x00000000" />
+        <Poster id="navIcon5" uri="pkg:/images/nav/anime.png" width="36" height="36" translation="[16,13]" loadDisplayMode="scaleToFit" />
+        <Label id="navLabel5" text="Anime" translation="[68,18]" color="0xA6A6A6FF"><Font role="font" uri="font:BoldSystemFontFile" size="26" /></Label>
       </Group>
 
-      <Group id="navRow6" translation="[16,602]">
+      <Group id="navRow6" visible="false" translation="[16,602]">
         <Rectangle id="navFocus6" width="5" height="62" translation="[0,2]" color="0x00000000" visible="false" />
-        <Poster id="navBg6" uri="pkg:/images/ui/nexora_nav_idle.png" width="268" height="62" translation="[0,0]" loadDisplayMode="scaleToFill" />
-        <Poster id="navIcon6" uri="pkg:/images/nav/search.png" width="28" height="28" translation="[20,17]" loadDisplayMode="scaleToFit" />
-        <Label id="navLabel6" text="Buscador" translation="[68,18]" color="0xE2E8F0FF"><Font role="font" uri="font:BoldSystemFontFile" size="21" /></Label>
+        <Rectangle id="navBg6" width="268" height="62" translation="[0,0]" color="0x00000000" />
+        <Poster id="navIcon6" uri="pkg:/images/nav/search.png" width="36" height="36" translation="[16,13]" loadDisplayMode="scaleToFit" />
+        <Label id="navLabel6" text="Buscador" translation="[68,18]" color="0xA6A6A6FF"><Font role="font" uri="font:BoldSystemFontFile" size="26" /></Label>
       </Group>
 
-      <Group id="navRow7" translation="[16,680]">
+      <Group id="navRow7" visible="false" translation="[16,680]">
         <Rectangle id="navFocus7" width="5" height="62" translation="[0,2]" color="0x00000000" visible="false" />
-        <Poster id="navBg7" uri="pkg:/images/ui/nexora_nav_idle.png" width="268" height="62" translation="[0,0]" loadDisplayMode="scaleToFill" />
-        <Poster id="navIcon7" uri="pkg:/images/nav/settings.png" width="28" height="28" translation="[20,17]" loadDisplayMode="scaleToFit" />
-        <Label id="navLabel7" text="Configuraci&#x00F3;n" translation="[68,18]" color="0xE2E8F0FF"><Font role="font" uri="font:BoldSystemFontFile" size="21" /></Label>
+        <Rectangle id="navBg7" width="268" height="62" translation="[0,0]" color="0x00000000" />
+        <Poster id="navIcon7" uri="pkg:/images/nav/settings.png" width="36" height="36" translation="[16,13]" loadDisplayMode="scaleToFit" />
+        <Label id="navLabel7" text="Configuraci&#x00F3;n" translation="[68,18]" color="0xA6A6A6FF"><Font role="font" uri="font:BoldSystemFontFile" size="26" /></Label>
       </Group>
 
       <Group id="navRow8" translation="[16,808]" visible="false">
         <Rectangle id="navFocus8" width="5" height="58" translation="[0,2]" color="0x00000000" />
-        <Poster id="navBg8" uri="pkg:/images/ui/nexora_nav_idle.png" width="268" height="58" translation="[0,0]" />
-        <Poster id="navIcon8" uri="pkg:/images/nav/history.png" width="28" height="28" translation="[20,12]" loadDisplayMode="scaleToFit" />
-        <Label id="navLabel8" text="" translation="[68,16]" color="0xE2E8F0FF"><Font role="font" uri="font:BoldSystemFontFile" size="21" /></Label>
+        <Rectangle id="navBg8" width="268" height="58" translation="[0,0]" color="0x00000000" />
+        <Poster id="navIcon8" uri="pkg:/images/nav/history.png" width="36" height="36" translation="[14,13]" loadDisplayMode="scaleToFit" />
+        <Label id="navLabel8" text="" translation="[68,16]" color="0xA6A6A6FF"><Font role="font" uri="font:BoldSystemFontFile" size="26" /></Label>
       </Group>
 
       <Group id="navRow9" translation="[16,884]" visible="false">
         <Rectangle id="navFocus9" width="5" height="58" translation="[0,2]" color="0x00000000" />
-        <Poster id="navBg9" uri="pkg:/images/ui/nexora_nav_idle.png" width="268" height="58" translation="[0,0]" />
-        <Poster id="navIcon9" uri="pkg:/images/nav/favs.png" width="28" height="28" translation="[20,12]" loadDisplayMode="scaleToFit" />
-        <Label id="navLabel9" text="" translation="[68,16]" color="0xE2E8F0FF"><Font role="font" uri="font:BoldSystemFontFile" size="21" /></Label>
+        <Rectangle id="navBg9" width="268" height="58" translation="[0,0]" color="0x00000000" />
+        <Poster id="navIcon9" uri="pkg:/images/nav/favs.png" width="36" height="36" translation="[14,13]" loadDisplayMode="scaleToFit" />
+        <Label id="navLabel9" text="" translation="[68,16]" color="0xA6A6A6FF"><Font role="font" uri="font:BoldSystemFontFile" size="26" /></Label>
       </Group>
 
-      <Label id="nexoraRailFooter" text="NORIS TV · Tu pantalla, tu espacio" translation="[16,1026]" width="268" height="28" horizAlign="center" color="0x94A3B8CC">
+      <Label id="nexoraRailFooter" text="NORIS TV · Tu pantalla, tu espacio" translation="[16,1026]" width="268" height="28" horizAlign="center" color="0xA6A6A6CC">
         <Font role="font" uri="font:SystemFontFile" size="14" />
       </Label>
     </Group>

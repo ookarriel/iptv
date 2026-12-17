@@ -84,6 +84,11 @@ sub init()
     m.top.ObserveField("statusMessage", "OnStatusMessage")
     m.top.ObserveField("isFavorite", "OnFavoriteChanged")
     m.vodDuration = 0
+    m.vodBase = 0
+    m.vodBaseApplied = false
+    m.resumePending  = -1
+    m.resumeRestored = false
+    m.resumeLastSave = 0
 end sub
 sub OnFavoriteChanged(event as Object)
     isFav = (event.GetData() = true)
@@ -167,15 +172,19 @@ end sub
 sub SeekBy(secs as Integer)
     posn = m.video.position
     if posn = invalid then posn = 0
-    target = posn + secs
+    target = posn + m.vodBase + secs
     if target < 0 then target = 0
     if m.vodDuration > 0 and target > m.vodDuration - 2 then target = m.vodDuration - 2
-    m.video.seek = target
+    rel = target - m.vodBase
+    if rel < 0 then rel = 0
+    m.video.seek = rel
+    m.resumeLastSave = target
     FlashAV(Tern(secs > 0, "Avance +", "Retroceso -") + Abs(secs).ToStr() + "s")
 end sub
 sub OnVodContentSet(event as Object)
     contentId = event.GetData()
     if contentId = "" then return
+    ResumeReset()
     m.vodGen = m.vodGen + 1
     m.video.control = "stop"
     m.video.content = invalid
@@ -683,6 +692,7 @@ end function
 sub OnVodUrlSet(event as Object)
     url = event.GetData()
     if url = "" or url = invalid then return
+    ResumeReset()
     m.vodGen = m.vodGen + 1
     SetVodPlaybackState("PLAYBACK_LOADING")
     ClearPlaybackError()
@@ -744,6 +754,16 @@ sub OnTvPlusLiveResolved(event as Object)
     m.top.state = "error"
 end sub
 sub PlayUrl(url as String, headers = invalid as Dynamic, isLive = true as Boolean, fmt = "hls" as String)
+    if not isLive
+        m.vodBase = 0
+        m.vodBaseApplied = false
+        if m.resumePending < 0
+            m.resumePending = ResumeRead(ResumeKey())
+        else if m.resumeLastSave > 20
+            m.resumePending = m.resumeLastSave
+            m.resumeRestored = false
+        end if
+    end if
     if TranscodeProxy() <> "" and Instr(1, url, TranscodeProxy()) = 0 and Instr(1, url, "127.0.0.1") = 0 and Instr(1, url, "localhost") = 0
         srcBa = CreateObject("roByteArray") : srcBa.FromAsciiString(url)
         srcEnc = srcBa.ToBase64String().Replace("+", "-").Replace("/", "_")
@@ -754,8 +774,14 @@ sub PlayUrl(url as String, headers = invalid as Dynamic, isLive = true as Boolea
         extra = ""
         if not isLive
             extra = "&vod=1"
+            if m.vodDuration > 0 and m.resumePending >= m.vodDuration - 20
+                ResumeWrite(m.vodDuration, true)
+            else if m.resumePending > 20 and (fmt = "ts" or fmt = "mp4" or fmt = "mkv")
+                extra = extra + "&start=" + m.resumePending.ToStr()
+                m.vodBase = m.resumePending
+                m.vodBaseApplied = true
+            end if
             fmt = "hls"
-            isLive = true
         end if
         url = "http://" + TranscodeProxy() + "/hls?src=" + srcEnc + "&h=" + hdrEnc + extra
         headers = invalid
@@ -778,7 +804,10 @@ sub PlayUrl(url as String, headers = invalid as Dynamic, isLive = true as Boolea
     else
         m.video.enableTrickPlay = true
         m.video.notificationInterval = 0.1
-        if m.vodDuration > 0 then content.length = m.vodDuration
+        if m.vodDuration > 0
+            content.length = m.vodDuration - m.vodBase
+            if content.length < 0 then content.length = 0
+        end if
     end if
     if not isLive then SubOff()
     m.subLangIdx = -1      ' -1 = subtítulos apagados
@@ -855,8 +884,8 @@ sub OnSrtParsed(event as Object)
 end sub
 function CurPos() as Integer
     p = m.video.position
-    if p = invalid then return 0
-    return p
+    if p = invalid then p = 0
+    return p + m.vodBase
 end function
 sub RenderSubAt(posn as Integer)
     if m.subLangIdx < 0 or m.subCues.Count() = 0 then return
@@ -974,6 +1003,7 @@ sub OnVideoState(event as Object)
             SetVodPlaybackState("PLAYBACK_FAILED")
         else if state = "finished"
             SetVodPlaybackState("PLAYBACK_FINISHED")
+            if m.vodDuration > 0 then ResumeWrite(m.vodDuration, true)
         end if
     end if
     if state = "playing"
@@ -993,6 +1023,20 @@ sub OnVideoState(event as Object)
     end if
     m.top.stateGeneration = m.liveGen
     m.top.state = state
+    if state = "playing" and m.osdMode = "vod" and not m.resumeRestored and m.resumePending > 0
+        m.resumeRestored = true
+        canSeek = (m.vodDuration <= 0 or m.resumePending < m.vodDuration - 30)
+        if canSeek
+            if m.vodBaseApplied
+                m.resumeLastSave = m.resumePending
+            else
+                m.video.seek = m.resumePending
+                m.resumeLastSave = m.resumePending
+            end if
+            FlashAV("Reanudando en " + FmtTime(m.resumePending))
+        end if
+        m.resumePending = 0
+    end if
     if state = "playing"
         m.spinner.visible = false
     else if state = "buffering"
@@ -1002,14 +1046,21 @@ end sub
 sub OnPosition(event as Object)
     posn = event.GetData()
     if posn = invalid then posn = 0
-    RenderSubAt(posn)
+    realp = posn + m.vodBase
+    RenderSubAt(realp)
+    if m.osdMode = "vod" and realp > 0
+        if realp < m.resumeLastSave or (realp - m.resumeLastSave) >= 12
+            m.resumeLastSave = realp
+            ResumeWrite(realp)
+        end if
+    end if
     if m.vodDuration = invalid or m.vodDuration <= 0 then return
     if not m.osd.visible then return
-    frac = posn / m.vodDuration
+    frac = realp / m.vodDuration
     if frac < 0 then frac = 0
     if frac > 1 then frac = 1
     m.progressFill.width = Int(1500 * frac)
-    m.osdProgram.text = FmtTime(posn) + " / " + FmtTime(m.vodDuration)
+    m.osdProgram.text = FmtTime(realp) + " / " + FmtTime(m.vodDuration)
 end sub
 function FmtTime(s as Integer) as String
     if s < 0 then s = 0
@@ -1024,6 +1075,11 @@ function FmtTime(s as Integer) as String
 end function
 sub OnControlChanged(event as Object)
     if event.GetData() = "stop"
+        if m.osdMode = "vod"
+            rp = RealPos()
+            if rp < m.resumeLastSave then rp = m.resumeLastSave
+            ResumeWrite(rp, true)
+        end if
         m.vodGen = m.vodGen + 1
         m.liveGen = m.liveGen + 1
         m.acceptLiveVideoEvents = false
@@ -1066,4 +1122,54 @@ sub CapturePlaybackError()
 end sub
 sub OnPoke(event as Object)
     ShowOSD()
+end sub
+
+' ---------------------------------------------------------------------------
+'  Reanudar reproducción: guarda/lee la posición por contenido (o capítulo).
+' ---------------------------------------------------------------------------
+function ResumeKey() as String
+    k = SafeStr(m.top.resumeKey).Trim()
+    if k <> "" then return k
+    cid = SafeStr(m.top.vodContentId).Trim()
+    if cid = "" then return ""
+    sid = SafeStr(m.top.vodSeriesContentId).Trim()
+    if sid <> "" then return sid + "|" + cid
+    return cid
+end function
+function ResumeRead(key as String) as Integer
+    if key = "" then return 0
+    reg = CreateObject("roRegistrySection", "jglcustoms")
+    rk = "pos_" + key
+    if not reg.Exists(rk) then return 0
+    return AsInt(reg.Read(rk))
+end function
+sub ResumeWrite(posn as Dynamic, forceFlush = false as Boolean)
+    key = ResumeKey()
+    if key = "" then return
+    if posn = invalid then return
+    p = Int(posn)
+    reg = CreateObject("roRegistrySection", "jglcustoms")
+    rk = "pos_" + key
+    if m.vodDuration > 0 and p >= m.vodDuration - 40
+        if reg.Exists(rk)
+            reg.Delete(rk)
+            reg.Flush()
+        end if
+        return
+    end if
+    if p < 20 then return
+    reg.Write(rk, p.ToStr())
+    if forceFlush then reg.Flush()
+end sub
+function RealPos() as Integer
+    p = m.video.position
+    if p = invalid then p = 0
+    return p + m.vodBase
+end function
+sub ResumeReset()
+    m.resumePending  = -1
+    m.resumeRestored = false
+    m.resumeLastSave = 0
+    m.vodBase = 0
+    m.vodBaseApplied = false
 end sub
