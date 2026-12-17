@@ -15,8 +15,8 @@ Roku (canal parcheado)          Servidor Debian (XuperProxy)
 
 | Ruta | Qué es |
 |---|---|
-| `channel/` | Árbol de fuentes del canal **ya parcheado** (BrightScript/SceneGraph, build 1091). Editable. |
-| `packages/Noris-v6.0-patched-v1091.zip` | Canal parcheado listo para sideload (build 1091). |
+| `channel/` | Árbol de fuentes del canal **ya parcheado** (BrightScript/SceneGraph, build 1092). Editable. |
+| `packages/Noris-v6.0-patched-v1092.zip` | Canal parcheado listo para sideload (build 1092). |
 | `packages/Noris-v6.0-original.zip` | Canal original sin tocar (para volver atrás). |
 | `server/xuper_proxy.py` | El proxy transcodificador (lo que corre systemd). |
 | `server/xuperproxy.service` | Unidad systemd endurecida. |
@@ -68,7 +68,7 @@ desarrollador) y la contraseña que hayas definido.
 ```bash
 curl -s --digest -u rokudev:<CLAVE_ROKU> \
   -F "mysubmit=Install" \
-  -F "archive=@packages/Noris-v6.0-patched-v1091.zip;type=application/zip" \
+  -F "archive=@packages/Noris-v6.0-patched-v1092.zip;type=application/zip" \
   http://<IP_ROKU>/plugin_install
 ```
 

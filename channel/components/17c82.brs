@@ -98,6 +98,10 @@ sub init()
     m.catTask     = invalid
     m.catRetry    = 0
     m.catRetryTimer = invalid
+    m.itemsRetry  = 0
+    m.itemsRetryTimer = invalid
+    m.vodPageRetry = 0
+    m.vodPageRetryTimer = invalid
     m.itemTask    = invalid
     m.started = false
     m.startupActive = false
@@ -225,6 +229,12 @@ end function
 function PreviewBtnCount() as Integer
     if m.NAV[m.navIdx].id = "vivo" then return 4
     return 2
+end function
+function IsTransientApiError(err as String) as Boolean
+    if err = "timeout_45s" or err = "timeout_20s" or err = "async_fallo" or err = "evento_inesperado" then return true
+    if Left(err, 5) = "http_5" then return true
+    if Left(err, 6) = "http_-" then return true
+    return false
 end function
 sub SetGridError(context as String, detail as Dynamic)
     m.errorDetail = context + ": " + SafeStr(detail)
@@ -362,8 +372,7 @@ end sub
 sub OnCategoriesError(event as Object)
     if Api_LicenseGone(event.GetData()) then return
     err = SafeStr(event.GetData())
-    transitorio = (err = "timeout_45s" or err = "timeout_20s" or err = "async_fallo" or err = "http_500" or err = "http_502" or err = "http_503" or err = "http_504")
-    if transitorio and m.catRetry < 3
+    if IsTransientApiError(err) and m.catRetry < 3
         m.catRetry = m.catRetry + 1
         print "[CATS] error '" ; err ; "' -> reintento " ; m.catRetry.ToStr() ; "/3 en 5s"
         if m.catRetryTimer <> invalid then m.catRetryTimer.control = "stop"
@@ -424,6 +433,7 @@ sub LoadVodPage(page as Integer)
     m.itemTask.control = "RUN"
 end sub
 sub OnVodPageResp(event as Object)
+    m.vodPageRetry = 0
     raw = event.GetData()
     data = Api_ParseOp(raw)
     if data = invalid
@@ -445,9 +455,28 @@ end sub
 sub OnVodPageError(event as Object)
     if Api_LicenseGone(event.GetData()) then return
     m.vodLoadingMore = false
+    err = SafeStr(event.GetData())
+    if IsTransientApiError(err) and m.vodPageRetry < 3
+        m.vodPageRetry = m.vodPageRetry + 1
+        print "[VODPAGE] error '" ; err ; "' -> reintento " ; m.vodPageRetry.ToStr() ; "/3 en 5s"
+        if m.vodPageRetryTimer <> invalid then m.vodPageRetryTimer.control = "stop"
+        t = CreateObject("roSGNode", "Timer")
+        t.duration = 5.0
+        t.repeat = false
+        t.ObserveField("fire", "OnVodPageRetry")
+        m.vodPageRetryTimer = t
+        t.control = "start"
+        return
+    end if
     if m.items.Count() = 0
         SetGridError("filter página " + m.vodPage.ToStr(), event.GetData())
     end if
+end sub
+sub OnVodPageRetry(event as Object)
+    m.vodPageRetryTimer = invalid
+    if m.gridState <> "loading" then return
+    m.vodLoadingMore = false
+    LoadVodPage(m.vodPage)
 end sub
 sub MaybeLoadMoreVod()
     if not IsVodSection(m.NAV[m.navIdx].id) then return
@@ -533,6 +562,7 @@ sub LoadItemsForCurrentCategory()
     m.itemTask.control = "RUN"
 end sub
 sub OnItemsResp(event as Object)
+    m.itemsRetry = 0
     raw = event.GetData()
     data = Api_ParseOp(raw)
     if data = invalid
@@ -595,6 +625,19 @@ sub OnVodItemsResp(event as Object)
 end sub
 sub OnItemsError(event as Object)
     if Api_LicenseGone(event.GetData()) then return
+    err = SafeStr(event.GetData())
+    if IsTransientApiError(err) and m.itemsRetry < 3
+        m.itemsRetry = m.itemsRetry + 1
+        print "[ITEMS] error '" ; err ; "' -> reintento " ; m.itemsRetry.ToStr() ; "/3 en 5s"
+        if m.itemsRetryTimer <> invalid then m.itemsRetryTimer.control = "stop"
+        t = CreateObject("roSGNode", "Timer")
+        t.duration = 5.0
+        t.repeat = false
+        t.ObserveField("fire", "OnItemsRetry")
+        m.itemsRetryTimer = t
+        t.control = "start"
+        return
+    end if
     if m.startupActive
         if TryNextStartupCategory() then return
         m.startupActive = false
@@ -605,6 +648,11 @@ sub OnItemsError(event as Object)
         RenderFullLivePanel()
     end if
     SetGridError("channelList", event.GetData())
+end sub
+sub OnItemsRetry(event as Object)
+    m.itemsRetryTimer = invalid
+    if m.gridState <> "loading" then return
+    LoadItemsForCurrentCategory()
 end sub
 function VisRows() as Integer
     id = m.NAV[m.navIdx].id
