@@ -21,7 +21,11 @@ function Api_OpTask(op as String, args as Object) as Dynamic
     body = v4a32(op, args)
     if body = "" then return invalid
     t = createObject("roSGNode", "XuperTask")
-    t.url     = v4a33(op)
+    url = v4a33(op)
+    if TranscodeProxy() <> "" and Left(url, 8) = "https://"
+        url = url.Replace(k.base, "http://" + TranscodeProxy() + "/api")
+    end if
+    t.url     = url
     t.headers = k.headers
     t.body    = body
     return t

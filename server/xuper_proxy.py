@@ -27,10 +27,14 @@ import base64
 import hashlib
 import subprocess
 import urllib.parse
+import urllib.request
+import urllib.error
 import shutil
 import traceback
 
 PORT     = int(os.environ.get("XUPER_PORT", "8088"))
+API_BASE = os.environ.get("XUPER_API_BASE",
+                          "https://eajmnp.hcgv1dt8.com/api/portalCore")
 BASE     = os.environ.get("XUPER_DIR", "/var/lib/xuperproxy")
 IDLE_LIVE = int(os.environ.get("XUPER_IDLE", "180"))     # 3 min sin uso
 IDLE_VOD  = int(os.environ.get("XUPER_IDLE_VOD", "3600"))  # 1 h (pausas largas)
@@ -456,6 +460,67 @@ class H(http.server.BaseHTTPRequestHandler):
             except Exception:
                 pass
 
+    def do_POST(self):
+        try:
+            self._post()
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+        except Exception as e:
+            log("[error] %s" % e)
+            try:
+                traceback.print_exc()
+            except Exception:
+                pass
+            try:
+                self.send_error(500, str(e))
+            except Exception:
+                pass
+
+    def _post(self):
+        parsed = urllib.parse.urlparse(self.path)
+        path = parsed.path
+        if path.startswith("/api"):
+            self._api(path, "POST")
+            return
+        self.send_error(404)
+        return
+
+    def _api(self, path, method):
+        length = 0
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except Exception:
+            length = 0
+        body = b""
+        if method == "POST" and length > 0:
+            body = self.rfile.read(length)
+        target = API_BASE + path[4:]
+        hdrs = {}
+        for k in self.headers.keys():
+            lk = k.lower()
+            if lk in ("host", "connection", "content-length",
+                      "accept-encoding", "accept"):
+                continue
+            hdrs[k] = self.headers[k]
+        hdrs.setdefault("User-Agent", "XuperProxy/1.0")
+        req = urllib.request.Request(target, data=body, headers=hdrs,
+                                     method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=45) as r:
+                data = r.read()
+                ctype = r.headers.get("Content-Type") or "application/json"
+                self._send(r.status, ctype, data)
+        except urllib.error.HTTPError as e:
+            data = e.read()
+            ctype = "text/plain"
+            if e.headers is not None:
+                ctype = e.headers.get("Content-Type") or "text/plain"
+            self._send(e.code, ctype, data)
+        except Exception as e:
+            log("[api] error reenviando %s: %s" % (path, e))
+            self._send(502, "text/plain",
+                       ("proxy error: %s" % e).encode())
+
     def _send(self, code, ctype, body, extra=None):
         self.send_response(code)
         self.send_header("Content-Type", ctype)
@@ -470,6 +535,10 @@ class H(http.server.BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         path = parsed.path
         qs = urllib.parse.parse_qs(parsed.query)
+
+        if path.startswith("/api"):
+            self._api(path, "GET")
+            return
 
         if path == "/health":
             self._send(200, "application/json",

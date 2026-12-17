@@ -15,8 +15,8 @@ Roku (canal parcheado)          Servidor Debian (XuperProxy)
 
 | Ruta | Qué es |
 |---|---|
-| `channel/` | Árbol de fuentes del canal **ya parcheado** (BrightScript/SceneGraph, build 1092). Editable. |
-| `packages/Noris-v6.0-patched-v1092.zip` | Canal parcheado listo para sideload (build 1092). |
+| `channel/` | Árbol de fuentes del canal **ya parcheado** (BrightScript/SceneGraph, build 1093). Editable. |
+| `packages/Noris-v6.0-patched-v1093.zip` | Canal parcheado listo para sideload (build 1093). |
 | `packages/Noris-v6.0-original.zip` | Canal original sin tocar (para volver atrás). |
 | `server/xuper_proxy.py` | El proxy transcodificador (lo que corre systemd). |
 | `server/xuperproxy.service` | Unidad systemd endurecida. |
@@ -31,6 +31,11 @@ Roku (canal parcheado)          Servidor Debian (XuperProxy)
    `http://<proxy>/hls?src=<b64url>&h=<b64url>[&vod=1][&start=SS]`.
    Se usa Base64 URL-safe porque el `EncodeUrl()` original está roto (llama a
    `.Upper()`, que no existe en BrightScript).
+3. `channel/source/a7f19.brs` → `Api_OpTask()` redirige las llamadas a la API
+   del proveedor por `http://<proxy>/api/...` (el proxy las reenvía a
+   `https://eajmnp.hcgv1dt8.com/api/portalCore`). Así el Roku queda inmune al
+   DNS del ISP, que envenena/bloquea ese dominio (el servidor usa DNS de
+   Tailscale y resuelve bien).
 3. VOD: el proxy transcodifica en modo VOD (`-hls_list_size 0`, segmentos que
    crecen) y, al terminar la transcodificación, la playlist recibe
    `#EXT-X-ENDLIST`.
@@ -68,7 +73,7 @@ desarrollador) y la contraseña que hayas definido.
 ```bash
 curl -s --digest -u rokudev:<CLAVE_ROKU> \
   -F "mysubmit=Install" \
-  -F "archive=@packages/Noris-v6.0-patched-v1092.zip;type=application/zip" \
+  -F "archive=@packages/Noris-v6.0-patched-v1093.zip;type=application/zip" \
   http://<IP_ROKU>/plugin_install
 ```
 
