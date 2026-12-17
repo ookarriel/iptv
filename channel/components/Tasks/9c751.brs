@@ -19,9 +19,9 @@ sub XuperTask()
         m.top.error = "async_fallo"
         return
     end if
-    msg = wait(20000, port)
+    msg = wait(45000, port)
     if msg = invalid
-        m.top.error = "timeout_20s"
+        m.top.error = "timeout_45s"
         return
     end if
     if type(msg) <> "roUrlEvent"

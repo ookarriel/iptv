@@ -96,6 +96,8 @@ sub init()
     m.codecWarningAcceptedKey = ""
     m.errorDetail = ""
     m.catTask     = invalid
+    m.catRetry    = 0
+    m.catRetryTimer = invalid
     m.itemTask    = invalid
     m.started = false
     m.startupActive = false
@@ -231,6 +233,7 @@ sub SetGridError(context as String, detail as Dynamic)
     RenderGrid()
 end sub
 sub LoadCategoriesForSection()
+    m.catRetry = 0
     m.seriesMode      = false
     m.seriesContentId = ""
     m.savedGrid       = invalid
@@ -339,6 +342,7 @@ sub OnCategoriesResp(event as Object)
         if data.childColumnList <> invalid then cats = data.childColumnList
         if data.list <> invalid and cats.Count() = 0 then cats = data.list
     end if
+    m.catRetry = 0
     nav = m.NAV[m.navIdx]
     if nav.id = "vivo" then cats = InjectFavCategory(cats)
     m.catCache[nav.id] = cats
@@ -357,7 +361,35 @@ sub OnCategoriesResp(event as Object)
 end sub
 sub OnCategoriesError(event as Object)
     if Api_LicenseGone(event.GetData()) then return
+    err = SafeStr(event.GetData())
+    transitorio = (err = "timeout_45s" or err = "timeout_20s" or err = "async_fallo" or err = "http_500" or err = "http_502" or err = "http_503" or err = "http_504")
+    if transitorio and m.catRetry < 3
+        m.catRetry = m.catRetry + 1
+        print "[CATS] error '" ; err ; "' -> reintento " ; m.catRetry.ToStr() ; "/3 en 5s"
+        if m.catRetryTimer <> invalid then m.catRetryTimer.control = "stop"
+        t = CreateObject("roSGNode", "Timer")
+        t.duration = 5.0
+        t.repeat = false
+        t.ObserveField("fire", "OnCatRetry")
+        m.catRetryTimer = t
+        t.control = "start"
+        return
+    end if
     SetGridError("columns", event.GetData())
+end sub
+sub OnCatRetry(event as Object)
+    m.catRetryTimer = invalid
+    if m.gridState <> "loading" then return
+    nav = m.NAV[m.navIdx]
+    if m.catTask <> invalid then m.catTask.control = "STOP"
+    m.catTask = Api_OpTask("columns", { columnId: nav.rootCol })
+    if m.catTask = invalid
+        SetGridError("columns", "operación ausente en kit")
+        return
+    end if
+    m.catTask.ObserveField("rawResp", "OnCategoriesResp")
+    m.catTask.ObserveField("error",   "OnCategoriesError")
+    m.catTask.control = "RUN"
 end sub
 sub LoadVodPage(page as Integer)
     nav = m.NAV[m.navIdx]
